@@ -35,24 +35,24 @@ test("calculable cities never cite an unsupported tax source, and saved-estimate
   }
 });
 
-test("Canadian city rents use CMHC's October 2025 one-bedroom turnover-unit averages", () => {
-  const expected = { vancouver: 2_107, toronto: 2_073, montreal: 1_327, calgary: 1_562, ottawa: 1_738, edmonton: 1_305 } as const;
+test("Canadian city rents use CMHC's October 2026 one-bedroom turnover-unit averages", () => {
+  const expected = { vancouver: 2_075, toronto: 1_956, montreal: 1_358, calgary: 1_534, ottawa: 1_738, edmonton: 1_285 } as const;
   for (const [cityId, rent] of Object.entries(expected) as Array<[keyof typeof expected, number]>) {
     assert.equal(cities[cityId].costs.rent, rent, cityId);
     assert.ok(cities[cityId].dataSources.some((item) => item.source.startsWith("Canada Mortgage and Housing Corporation") && item.item.startsWith("家賃")), cityId);
   }
 });
 
-test("US city rents use HUD's FY2026 one-bedroom Fair Market Rents", () => {
-  const expected = { newYork: 2_655, losAngeles: 2_085, sanFrancisco: 2_977, sanJose: 2_982, sanDiego: 2_459, seattle: 2_146, chicago: 1_581, boston: 2_476, washingtonDc: 2_015, dallas: 1_648, houston: 1_323, austin: 1_562, miami: 1_995 } as const;
+test("US city rents use HUD's FY2027 one-bedroom Fair Market Rents", () => {
+  const expected = { newYork: 2_729, losAngeles: 2_402, sanFrancisco: 3_003, sanJose: 2_778, sanDiego: 2_335, seattle: 2_180, chicago: 1_780, boston: 2_518, washingtonDc: 2_204, dallas: 1_536, houston: 1_261, austin: 1_530, miami: 2_121 } as const;
   for (const [cityId, rent] of Object.entries(expected) as Array<[keyof typeof expected, number]>) {
     assert.equal(cities[cityId].costs.rent, rent, cityId);
     assert.ok(cities[cityId].dataSources.some((item) => item.source.startsWith("U.S. Department of Housing and Urban Development") && item.item.startsWith("家賃")), cityId);
   }
 });
 
-test("UK city rents use ONS Price Index of Private Rents one-bedroom averages for August 2026", () => {
-  const expected = { london: 1_760, manchester: 1_003, edinburgh: 1_035 } as const;
+test("UK city rents use ONS Price Index of Private Rents one-bedroom averages for October 2026", () => {
+  const expected = { london: 1_774, manchester: 1_010, edinburgh: 1_038 } as const;
   for (const [cityId, rent] of Object.entries(expected) as Array<[keyof typeof expected, number]>) {
     assert.equal(cities[cityId].costs.rent, rent, cityId);
     assert.ok(cities[cityId].dataSources.some((item) => item.source.startsWith("Office for National Statistics・Price Index of Private Rents") && item.item.startsWith("家賃")), cityId);
@@ -64,12 +64,12 @@ test("Dublin rent uses the RTB one-bedroom new-tenancy average for Q4 2025", () 
   assert.ok(cities.dublin.dataSources.some((item) => item.source.startsWith("Residential Tenancies Board") && item.item.startsWith("家賃")));
 });
 
-test("Sydney, Brisbane and Adelaide rents use state bond-lodgement medians for one-bedroom flats (April–June 2026)", () => {
-  const expected = { sydney: [3_033, "NSW Department of Communities and Justice"], brisbane: [2_492, "Residential Tenancies Authority (Queensland)"], adelaide: [2_054, "Consumer and Business Services (South Australia)"] } as const;
+test("Sydney, Brisbane and Adelaide rents use the latest state bond-lodgement medians for one-bedroom flats", () => {
+  const expected = { sydney: [3_033, "NSW Department of Communities and Justice"], brisbane: [2_557, "Residential Tenancies Authority (Queensland)"], adelaide: [2_054, "Consumer and Business Services (South Australia)"] } as const;
   for (const [cityId, [rent, agency]] of Object.entries(expected) as Array<[keyof typeof expected, readonly [number, string]]>) {
     assert.equal(cities[cityId].costs.rent, rent, cityId);
     assert.ok(cities[cityId].dataSources.some((item) => item.source.startsWith(agency) && item.item.startsWith("家賃")), cityId);
   }
-  // 週額中央値（シドニー$700・ブリスベン$575・アデレード$474）×52÷12 を四捨五入した月額。
-  assert.deepEqual([700, 575, 474].map((weekly) => Math.round((weekly * 52) / 12)), [3_033, 2_492, 2_054]);
+  // 週額中央値（シドニー$700・アデレード$474は2026年4〜6月期、ブリスベン$590は7〜9月期）×52÷12 を四捨五入した月額。
+  assert.deepEqual([700, 590, 474].map((weekly) => Math.round((weekly * 52) / 12)), [3_033, 2_557, 2_054]);
 });
