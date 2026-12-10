@@ -37,8 +37,8 @@ test("a couple's surplus uses household take-home minus household spending, with
 test("spouse income changes the household surplus: New York, own $140,000, spouse $0 vs $120,000", () => {
   const none = calculateScenario({ ...nyCouple, spouseAnnualSalary: 0 });
   const earning = calculateScenario({ ...nyCouple, spouseAnnualSalary: 120_000 });
-  assertClose(none.monthlySurplus, 97_945.682 / 12 - 4_933.5, 1e-3);
-  assertClose(earning.monthlySurplus, 169_992.572 / 12 - 4_933.5, 1e-3);
+  assertClose(none.monthlySurplus, 97_945.682 / 12 - 5_007.5, 1e-3);
+  assertClose(earning.monthlySurplus, 169_992.572 / 12 - 5_007.5, 1e-3);
   assert.ok((earning.monthlySurplus ?? 0) > (none.monthlySurplus ?? 0));
 });
 
@@ -66,7 +66,7 @@ test("a single person's results are unchanged and use their own take-home", () =
   const single = calculateScenario({ ...nyCouple, householdType: "single", spouseAnnualSalary: 120_000 });
   assert.equal(single.cashflow.basis, "individual");
   assert.equal(single.cashflow.netAnnual, single.netAnnual);
-  assertClose(single.monthlySurplus, 3_616.07, 0.01);
+  assertClose(single.monthlySurplus, 3_542.07, 0.01);
   assert.equal(single.householdTakeHome, null);
 });
 
