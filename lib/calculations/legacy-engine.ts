@@ -1107,6 +1107,8 @@ export function calculateArgentinaPayroll(grossAnnual: number, familyDeduction =
 // いずれも上限は1月89.9 UF・2月以降90.0 UF。失業保険0.6%（上限は1月135.1 UF・2月以降135.2 UF）。
 // 障害・遺族保険（SIS）と年金改革法の追加拠出は会社負担です。課税所得＝月給−本人負担の社会保険料。
 // ISAPREの7%を超える契約額、任意年金（APV）、外国人技術者の年金免除（法律18.156）は未反映です。
+// 2026年12月31日のUF（SII、2026年12月10日に公表）。
+const CHILE_UF_2026_12_31 = 41_678.5;
 export const chileMonths2026 = [
   { utm: 69_751, ufMonthEnd: 39_706.07, pensionCapUf: 89.9, unemploymentCapUf: 135.1 },
   { utm: 69_611, ufMonthEnd: 39_790.63, pensionCapUf: 90, unemploymentCapUf: 135.2 },
