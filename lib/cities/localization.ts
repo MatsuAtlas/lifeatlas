@@ -181,6 +181,8 @@ const SOURCE_PERIOD_EN: Record<string, string> = {
   "2024年以降": "2024 onward",
   "現行": "In force",
   "2026年9月分": "September 2026",
+  "2026年1〜12月分": "January–December 2026",
+  "2026年1〜12月の各月末": "Each month-end, January–December 2026",
   "2026年9月30日": "30 September 2026",
   "2026年2月分以降": "From February 2026 pay",
   "2025年10月1日〜2027年9月30日": "1 October 2025 – 30 September 2027",

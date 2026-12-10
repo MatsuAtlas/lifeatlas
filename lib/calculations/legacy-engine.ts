@@ -1100,29 +1100,52 @@ export function calculateArgentinaPayroll(grossAnnual: number, familyDeduction =
   return { incomeTax, pension: gross * 0.11, health: gross * 0.06 };
 }
 
-// チリ・2026年（居住者・単身・期間の定めのない雇用契約の給与所得者）。11・12月のUTMとUFが未公表のため、
-// 公表済みの直近月である2026年9月の月額（UTM $71,721、UF $41,057.20＝9月30日）を12か月に当てはめます。
+// チリ・2026年（居住者・単身・期間の定めのない雇用契約の給与所得者）。年収÷12を毎月の給与とし、2026年の各月の
+// SII第二種単一税の月額表（その月のUTMで13.5・30・50・70・90・120・310 UTMを区切りに0〜40%の累進）と、各月末のUFで
+// 換算した保険料の上限を月ごとに当てはめて12か月分を合計します。単一の雇用主の給与では月々の単一税が最終の税額です。
 // 本人負担：年金10%＋AFP手数料0.46%（2025年10月〜2027年9月に初めて加入する人はAFP Unoに加入）、医療7%（FONASAの法定率）、
-// いずれも月90 UFが上限。失業保険0.6%（上限135.2 UF）。障害・遺族保険（SIS）と改革法の追加拠出は会社負担です。
-// 課税所得＝月給−本人負担の社会保険料。SIIの2026年9月の第二種単一税の月額表（控除額方式）を適用し、年額は12倍です。
+// いずれも上限は1月89.9 UF・2月以降90.0 UF。失業保険0.6%（上限は1月135.1 UF・2月以降135.2 UF）。
+// 障害・遺族保険（SIS）と年金改革法の追加拠出は会社負担です。課税所得＝月給−本人負担の社会保険料。
 // ISAPREの7%を超える契約額、任意年金（APV）、外国人技術者の年金免除（法律18.156）は未反映です。
-const CHILE_UF_2026_09_30 = 41_057.2;
-const chileSecondCategoryTaxSeptember2026 = [
-  { above: 22_233_510, factor: 0.4, rebate: 2_784_209.22 }, { above: 8_606_520, factor: 0.35, rebate: 1_672_533.72 }, { above: 6_454_890, factor: 0.304, rebate: 1_276_633.8 },
-  { above: 5_020_470, factor: 0.23, rebate: 798_971.94 }, { above: 3_586_050, factor: 0.135, rebate: 322_027.29 }, { above: 2_151_630, factor: 0.08, rebate: 124_794.54 },
-  { above: 968_233.5, factor: 0.04, rebate: 38_729.34 },
+// 2026年12月31日のUF（SII、2026年12月10日に公表）。
+const CHILE_UF_2026_12_31 = 41_678.5;
+export const chileMonths2026 = [
+  { utm: 69_751, ufMonthEnd: 39_706.07, pensionCapUf: 89.9, unemploymentCapUf: 135.1 },
+  { utm: 69_611, ufMonthEnd: 39_790.63, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 69_889, ufMonthEnd: 39_841.72, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 69_889, ufMonthEnd: 40_120.2, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 70_588, ufMonthEnd: 40_610.69, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 71_506, ufMonthEnd: 40_820.31, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 71_649, ufMonthEnd: 40_844.79, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 71_649, ufMonthEnd: 40_873.77, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 71_721, ufMonthEnd: 41_057.2, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 72_151, ufMonthEnd: 41_247.63, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 72_440, ufMonthEnd: 41_439.89, pensionCapUf: 90, unemploymentCapUf: 135.2 },
+  { utm: 72_802, ufMonthEnd: CHILE_UF_2026_12_31, pensionCapUf: 90, unemploymentCapUf: 135.2 },
 ] as const;
+const chileSecondCategoryTaxUtm: TaxSlice[] = [
+  { limit: 13.5, rate: 0 }, { limit: 30, rate: 0.04 }, { limit: 50, rate: 0.08 }, { limit: 70, rate: 0.135 },
+  { limit: 90, rate: 0.23 }, { limit: 120, rate: 0.304 }, { limit: 310, rate: 0.35 }, { limit: Number.POSITIVE_INFINITY, rate: 0.4 },
+];
+
+export function chileSecondCategoryTax(taxableMonthly: number, utm: number) {
+  return taxFromAnnualBrackets(Math.max(0, taxableMonthly) / utm, chileSecondCategoryTaxUtm) * utm;
+}
 
 export function calculateChilePayroll(grossAnnual: number) {
   const monthly = Math.max(0, grossAnnual) / 12;
-  const pensionHealthBase = Math.min(monthly, 90 * CHILE_UF_2026_09_30);
-  const pensionMonthly = pensionHealthBase * (0.1 + 0.0046);
-  const healthMonthly = pensionHealthBase * 0.07;
-  const unemploymentMonthly = Math.min(monthly, 135.2 * CHILE_UF_2026_09_30) * 0.006;
-  const taxable = Math.max(0, monthly - pensionMonthly - healthMonthly - unemploymentMonthly);
-  const row = chileSecondCategoryTaxSeptember2026.find((item) => taxable > item.above);
-  const incomeTaxMonthly = row ? taxable * row.factor - row.rebate : 0;
-  return { incomeTax: incomeTaxMonthly * 12, pension: pensionMonthly * 12, health: healthMonthly * 12, unemployment: unemploymentMonthly * 12 };
+  let incomeTax = 0, pension = 0, health = 0, unemployment = 0;
+  for (const month of chileMonths2026) {
+    const pensionHealthBase = Math.min(monthly, month.pensionCapUf * month.ufMonthEnd);
+    const pensionMonthly = pensionHealthBase * (0.1 + 0.0046);
+    const healthMonthly = pensionHealthBase * 0.07;
+    const unemploymentMonthly = Math.min(monthly, month.unemploymentCapUf * month.ufMonthEnd) * 0.006;
+    incomeTax += chileSecondCategoryTax(monthly - pensionMonthly - healthMonthly - unemploymentMonthly, month.utm);
+    pension += pensionMonthly;
+    health += healthMonthly;
+    unemployment += unemploymentMonthly;
+  }
+  return { incomeTax, pension, health, unemployment };
 }
 
 // フランス・2026年（民間部門の非管理職・単身・1 part）。本人負担（CLEISS・URSSAFの2026年の料率）：
